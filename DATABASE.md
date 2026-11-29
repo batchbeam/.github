@@ -691,6 +691,7 @@ CREATE INDEX idx_recipient_usage_account_first_used
 - INSERT when Resend fires email.complained, i.e. the recipient marked the mail as spam (reason = 'COMPLAINT'). Bounces and complaints are suppressed by the address Resend reports, so they work after retention deleted the recipient.
 - All use upsert (on-conflict-do-nothing on the (account_id, email) unique constraint) — the same address can bounce across multiple campaigns without creating duplicate rows.
 - No UPDATE ever — suppression is permanent and binary. No re-subscribe or bounce-removal flow in V1.
+- Emails are stored lowercase (`CHECK (email = lower(email))`, V33): every insert writes `lower(email)` and every lookup lowercases the recipient's address, so `Foo@x.com` and `foo@x.com` are one suppression.
 
 **Reads:**
 
@@ -725,6 +726,38 @@ CREATE INDEX idx_suppressions_account_id
 -- which doesn't filter by email. Worth checking with EXPLAIN ANALYZE.
 ```
  
+---
+
+### feedback
+
+**Purpose:**
+Feedback from the in-app button, the first-campaign prompt and the
+marketing form. It is stored before it is emailed, so a failed email
+loses nothing. The table exists in every deployment, but the API only
+writes to it when feedback email is configured (`FEEDBACK_*` env vars).
+
+**Writes:**
+- API, `POST /api/v1/feedback`: one row with `account_id` and the
+  account's `plan` at that moment, `source` = `app` or `first_campaign`.
+- API, `POST /api/v1/public/feedback`: one row with no account,
+  `source` = `marketing`, the page path and the visitor's email if they
+  left one. Only after Cloudflare Turnstile passes.
+- Rate limited: 20/hour per account, 10/hour per IP. No UPDATE ever.
+
+**Reads:**
+- None from the app. Read by hand (SQL) when going through feedback.
+
+**Deletion:**
+- `account_id` is SET NULL on account deletion, so the message survives
+  without the link. No retention job.
+
+**Indexes:**
+```sql
+CREATE INDEX idx_feedback_account_id ON feedback (account_id);
+-- justification: the SET NULL on account deletion, and looking up one
+-- account's feedback.
+```
+
 ---
 
 ## Retention Policy
@@ -782,3 +815,4 @@ job (`RetentionCleanupJob` in the worker) that runs nightly:
 | idx_recipient_usage_account_first_used | recipient_usage | account_id, first_used_at | Composite | 30-day plan usage count and list |
 | idx_suppressions_account_email | suppressions | account_id, email | Unique composite | Recipient check before send + upsert dedup |
 | idx_suppressions_account_id | suppressions | account_id | Standard | Settings page — list all suppressions for account |
+| idx_feedback_account_id | feedback | account_id | Standard | ON DELETE SET NULL from accounts, per-account lookup |

@@ -12,7 +12,7 @@ flowchart TD
     M -- yes --> N{"reconfigure intent<br/>with valid bm_session?"}
     N -- yes --> R["→ Graph 1b (reconfigure)"]
     N -- no --> P{"any project already<br/>has a Connection?"}
-    P -- yes --> Q["rotateApiKey → RETURNING_USER<br/>→ /dashboard"]
+    P -- yes --> Q["create session for this device<br/>+ set bm_session → RETURNING_USER<br/>→ /dashboard"]
     P -- no --> NU["→ Graph 1b (new account)"]
 ```
 
