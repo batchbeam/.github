@@ -25,7 +25,7 @@
 ```bash
 git clone https://github.com/<your-username>/<repo>.git
 cd <repo>
-git remote add upstream https://github.com/broadcastmail/<repo>.git
+git remote add upstream https://github.com/batchbeam/<repo>.git
 ./mvnw clean verify -Dgroups='!local'
 ```
 
@@ -88,7 +88,7 @@ One line, imperative mood, lowercase. No period at the end.
 
 ## Reporting issues
 
-Use [GitHub Issues](https://github.com/broadcastmail/.github/issues). Bug reports and feature requests have separate templates.
+Use [GitHub Issues](https://github.com/batchbeam/.github/issues). Bug reports and feature requests have separate templates.
 
 ## License
 
