@@ -1,4 +1,4 @@
-# Contributing to BroadcastMail
+# Contributing to BatchBeam
 
 ## Contents
 
@@ -11,7 +11,7 @@
 - [Code style](#code-style)
 - [Tests](#tests)
 - [Reporting issues](#reporting-issues)
-- [License](#license)
+- [License and CLA](#license-and-cla)
 
 ## Prerequisites
 
@@ -90,6 +90,10 @@ One line, imperative mood, lowercase. No period at the end.
 
 Use [GitHub Issues](https://github.com/batchbeam/.github/issues). Bug reports and feature requests have separate templates.
 
-## License
+## License and CLA
 
-By contributing, you agree that your code will be licensed under the project's license.
+The backend repos are licensed under [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html).
+
+Before your first PR can be merged, sign the [Contributor License Agreement](CLA.md) once. The CLA Assistant bot comments on the PR with a link.
+
+The CLA lets BatchBeam keep offering the hosted service and relicense if needed, while you keep ownership of your work.
