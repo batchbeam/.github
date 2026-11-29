@@ -1,4 +1,4 @@
-# BroadcastMail
+# Batchbeam
 
 Broadcast email for Supabase apps. Connect your database, send to your users.
 
