@@ -4,11 +4,11 @@ Broadcast email for Supabase apps. Connect your database, send to your users.
 
 ## Repos
 
-- [broadcastmail-frontend](https://github.com/broadcastmail/broadcastmail-frontend) — Next.js 16 frontend *(private)*
-- [broadcastmail-api](https://github.com/broadcastmail/brodcastmail-api) — Spring Boot HTTP API
-- [broadcastmail-worker](https://github.com/broadcastmail/broadcastmail-worker) — Async campaign processor
-- [broadcastmail-webhooks](https://github.com/broadcastmail/broadcastmail-webhooks) — Stripe and Resend webhooks
-- [broadcastmail-common](https://github.com/broadcastmail/broadcastmail-common) — Shared domain library
+- [batchbeam-frontend](https://github.com/batchbeam/batchbeam-frontend) — Next.js 16 frontend *(private)*
+- [batchbeam-api](https://github.com/batchbeam/batchbeam-api) — Spring Boot HTTP API
+- [batchbeam-worker](https://github.com/batchbeam/batchbeam-worker) — Async campaign processor
+- [batchbeam-webhooks](https://github.com/batchbeam/batchbeam-webhooks) — Stripe and Resend webhooks
+- [batchbeam-common](https://github.com/batchbeam/batchbeam-common) — Shared domain library
 
 ## Docs
 
