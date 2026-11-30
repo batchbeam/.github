@@ -21,4 +21,4 @@ Broadcast email for Supabase apps. Connect your database, send to your users.
 
 ## Links
 
-[Website](https://broadcastmail.com) (under construction)
+[Website](https://batchbeam.com)
