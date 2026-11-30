@@ -1,12 +1,12 @@
 # Architectural Decisions
 
-Decisions made during BroadcastMail development. Each entry covers what was chosen, what else was on the table, and why it landed where it did.
+Decisions made during Batchbeam development. Each entry covers what was chosen, what else was on the table, and why it landed where it did.
 
 ---
 
 ## Auth: sessions over JWT
 
-Spring Boot backend + browser SPA. The typical argument for JWT is statelessness, but stateless auth only matters when you have multiple backend instances that can't share memory. BroadcastMail runs as a single Railway service, so the benefit disappears. Worse, JWT logout requires a denylist, and maintaining a denylist recreates exactly the server-side state you were trying to avoid. Sessions are simpler and give real revocation for free.
+Spring Boot backend + browser SPA. The typical argument for JWT is statelessness, but stateless auth only matters when you have multiple backend instances that can't share memory. Batchbeam runs as a single Railway service, so the benefit disappears. Worse, JWT logout requires a denylist, and maintaining a denylist recreates exactly the server-side state you were trying to avoid. Sessions are simpler and give real revocation for free.
 
 ---
 
@@ -22,7 +22,7 @@ Additional hardening: the CSRF token is tied to the session and regenerated on e
 
 ## Three-service Railway deployment, shared database
 
-Three separate Railway services: `broadcastmail-api`, `broadcastmail-worker`, `broadcastmail-webhooks`. All share a single Railway PostgreSQL instance over the internal `.railway.internal` network.
+Three separate Railway services: `batchbeam-api`, `batchbeam-worker`, `batchbeam-webhooks`. All share a single Railway PostgreSQL instance over the internal `.railway.internal` network.
 
 The services have different scaling requirements and failure modes. The worker processes the outbox in a tight loop; the webhook receiver needs to absorb Resend traffic spikes independently. Separate deployments mean they can be restarted, scaled, or replaced without affecting the others. The shared database keeps the data model simple, with no cross-service HTTP calls or message bus needed for the core workflow.
 
@@ -32,7 +32,7 @@ The services have different scaling requirements and failure modes. The worker p
 
 Packages organized by feature (`campaigns`, `recipients`, `auth`) rather than by layer (`controllers`, `services`, `repositories`). Each feature owns its controller, service, repository, and domain objects.
 
-PayFlow used package-by-layer because it had one deep domain (payments) with significant cross-cutting concerns. BroadcastMail has several independent features with little overlap. Package-by-feature makes each slice self-contained: adding or modifying a feature means touching one package rather than four.
+PayFlow used package-by-layer because it had one deep domain (payments) with significant cross-cutting concerns. Batchbeam has several independent features with little overlap. Package-by-feature makes each slice self-contained: adding or modifying a feature means touching one package rather than four.
 
 ---
 
@@ -54,7 +54,7 @@ The cost is a common release for a query only one service uses. On a solo projec
 
 Campaign send requests write to an `outbox_entries` table in the same transaction as the campaign state change. A separate poller picks up entries and calls Resend.
 
-WAL CDC (change data capture from the Postgres write-ahead log) would have worked here, but it makes the most sense when you're reacting to writes you don't control, like another service's database. BroadcastMail owns every write in this flow. The outbox pattern gives explicit control over retry logic, failure semantics, and dead-letter handling without needing a CDC connector. Railway-managed Postgres also makes WAL slot management an unnecessary operational burden.
+WAL CDC (change data capture from the Postgres write-ahead log) would have worked here, but it makes the most sense when you're reacting to writes you don't control, like another service's database. Batchbeam owns every write in this flow. The outbox pattern gives explicit control over retry logic, failure semantics, and dead-letter handling without needing a CDC connector. Railway-managed Postgres also makes WAL slot management an unnecessary operational burden.
 
 ---
 
@@ -70,9 +70,9 @@ The claim step (`PROCESSING` status update) runs in its own short transaction, s
 
 ## BYOK Resend model
 
-Users provide their own Resend API key. BroadcastMail stores it (encrypted at rest) and uses it to send on their behalf. BroadcastMail never holds a shared sending pool.
+Users provide their own Resend API key. Batchbeam stores it (encrypted at rest) and uses it to send on their behalf. Batchbeam never holds a shared sending pool.
 
-This shifts the trust boundary: the user is responsible for their own Resend account, rate limits, and domain verification. BroadcastMail's job is to drive Resend correctly. Email delivery costs don't scale with BroadcastMail's user count since there's no shared sending infrastructure. The tradeoff is that users have to set up a Resend account, which adds a small amount of onboarding friction.
+This shifts the trust boundary: the user is responsible for their own Resend account, rate limits, and domain verification. Batchbeam's job is to drive Resend correctly. Email delivery costs don't scale with Batchbeam's user count since there's no shared sending infrastructure. The tradeoff is that users have to set up a Resend account, which adds a small amount of onboarding friction.
 
 ---
 
@@ -104,7 +104,7 @@ The alternative was a chain of if/else checks scattered across services. The Str
 
 Rate limiting on the test-send endpoint uses Caffeine (in-process cache). Caching for `ResendClient` (1h per API key) and `EmailSendService` (30s) also uses Caffeine.
 
-BroadcastMail runs as a single Railway instance per service. Redis would add a network hop and an additional service to operate for no benefit. If BroadcastMail ever runs multiple API instances, the rate limit becomes per-instance rather than global, and at that point moving to Redis is the right call. For now, Caffeine is simpler and fast.
+Batchbeam runs as a single Railway instance per service. Redis would add a network hop and an additional service to operate for no benefit. If Batchbeam ever runs multiple API instances, the rate limit becomes per-instance rather than global, and at that point moving to Redis is the right call. For now, Caffeine is simpler and fast.
 
 ---
 
@@ -128,7 +128,7 @@ Three separate queries (one per status) were replaced because the counts are alw
 
 Unsubscribe links are signed with JJWT using a shared `UNSUBSCRIBE_SECRET` environment variable. Tokens expire after 30 days. The `List-Unsubscribe` header is appended to every outgoing email.
 
-Resend's BYOK model doesn't provide managed unsubscribe links for transactional sending. Building it with JJWT keeps the implementation inside the existing codebase, avoids another external dependency, and gives explicit control over the expiry and validation logic. The `UNSUBSCRIBE_SECRET` is shared between `broadcastmail-api` and `broadcastmail-worker` since both need to generate and validate tokens.
+Resend's BYOK model doesn't provide managed unsubscribe links for transactional sending. Building it with JJWT keeps the implementation inside the existing codebase, avoids another external dependency, and gives explicit control over the expiry and validation logic. The `UNSUBSCRIBE_SECRET` is shared between `batchbeam-api` and `batchbeam-worker` since both need to generate and validate tokens.
 
 ---
 

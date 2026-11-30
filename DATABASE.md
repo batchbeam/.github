@@ -134,7 +134,7 @@ Access pattern to be documented at that point.
   Updates access_token + expires_at on the existing row.
 
 **Reads:**
-- SELECT WHERE account_id = ? — when BroadcastMail needs to call the
+- SELECT WHERE account_id = ? — when Batchbeam needs to call the
 Supabase Management API (run CREATE ROLE SQL during onboarding,
 re-introspect schema if the user changes filterable columns).
 Not a hot read — only fires on specific user actions, not on
@@ -149,7 +149,7 @@ One row per customer. 1,000 customers = 1,000 rows. Never a concern.
 - CASCADE on account deletion — when the account row is deleted,
   this row goes with it automatically via ON DELETE CASCADE
 - Explicitly deleted if a user disconnects their Supabase connection
-  (revokes BroadcastMail's OAuth access)
+  (revokes Batchbeam's OAuth access)
 
 **Indexes:**
  ```sql
